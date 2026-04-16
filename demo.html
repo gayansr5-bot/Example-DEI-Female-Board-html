@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SKILL MATRIX</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#e6e6e6;
+}
+
+.header{
+background:#d9d9d9;
+padding:10px;
+text-align:center;
+font-size:40px;
+font-weight:bold;
+}
+
+.controls{
+text-align:center;
+padding:10px;
+}
+
+button{
+padding:8px 20px;
+margin:5px;
+cursor:pointer;
+}
+
+.container{
+display:flex;
+gap:20px;
+padding:20px;
+}
+
+.tableWrap{
+overflow:auto;
+background:white;
+border:1px solid black;
+}
+
+table{
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid black;
+padding:4px;
+text-align:center;
+font-size:12px;
+min-width:60px;
+}
+
+th{background:#cfe3eb;}
+
+input{
+width:100%;
+border:none;
+text-align:center;
+}
+
+/* DOT */
+.dot{
+width:14px;
+height:14px;
+border-radius:50%;
+margin:auto;
+cursor:pointer;
+border:1px solid black;
+}
+
+.level0{background:white;}
+.level1{background:#cfcfcf;}
+.level2{background:#808080;}
+.level3{background:black;}
+
+.right{
+width:300px;
+}
+
+.skillTable{
+width:100%;
+margin-bottom:20px;
+}
+
+.skillTable td{
+height:40px;
+}
+
+.editable{
+cursor:text;
+}
+
+.box{
+border:1px solid black;
+padding:15px;
+margin:10px 0;
+background:white;
+text-align:center;
+}
+
+.circle{
+width:120px;
+height:120px;
+border:2px solid black;
+border-radius:50%;
+margin:20px auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">SKILL MATRIX</div>
+
+<div class="controls">
+<button onclick="addRow()">Add Row</button>
+<button onclick="deleteRow()">Delete Row</button>
+</div>
+
+<div class="container">
+
+<div class="tableWrap">
+<table>
+<thead>
+<tr>
+<th>SL NO</th>
+<th>TM NAME</th>
+<th>TM NO</th>
+<th>SA1</th>
+<th>SA2</th>
+<th>SA3</th>
+<th>SA4</th>
+<th>SA5</th>
+<th>SA6</th>
+<th>SA7</th>
+<th>SA8</th>
+<th>SA9</th>
+<th>SA10</th>
+<th>SA11</th>
+<th>SA12</th>
+<th>SA13</th>
+<th>SA14</th>
+<th>SA15</th>
+</tr>
+</thead>
+<tbody id="body"></tbody>
+</table>
+</div>
+
+<div class="right">
+
+<table class="skillTable">
+<tr>
+<th>Skill level</th>
+<th>TL</th>
+<th>TM</th>
+</tr>
+
+<tr>
+<td>Under training</td>
+<td contenteditable="true" oninput="saveSkill('tl1',this.innerText)"></td>
+<td contenteditable="true" oninput="saveSkill('tm1',this.innerText)"></td>
+</tr>
+
+<tr>
+<td>Follow std work</td>
+<td contenteditable="true" oninput="saveSkill('tl2',this.innerText)"></td>
+<td contenteditable="true" oninput="saveSkill('tm2',this.innerText)"></td>
+</tr>
+
+<tr>
+<td>3 Months no defects</td>
+<td contenteditable="true" oninput="saveSkill('tl3',this.innerText)"></td>
+<td contenteditable="true" oninput="saveSkill('tm3',this.innerText)"></td>
+</tr>
+
+<tr>
+<td>TJI, TPS & Kaizen</td>
+<td contenteditable="true" oninput="saveSkill('tl4',this.innerText)"></td>
+<td contenteditable="true" oninput="saveSkill('tm4',this.innerText)"></td>
+</tr>
+
+</table>
+
+<div class="box">TJI, TPS & Kaizen knowledge</div>
+<div class="box">Under Training, Element work knowledge</div>
+<div class="circle"></div>
+<div class="box">3 Months no defects</div>
+<div class="box">Follow std work sequence</div>
+
+</div>
+
+</div>
+
+<script>
+
+let cols=15
+let rows = JSON.parse(localStorage.getItem("rows")) || 7
+let data = JSON.parse(localStorage.getItem("skillData")) || {}
+let skill = JSON.parse(localStorage.getItem("skillLevel")) || {}
+
+function build(){
+
+let body=document.getElementById("body")
+body.innerHTML=""
+
+for(let r=0;r<rows;r++){
+
+let tr=document.createElement("tr")
+
+tr.innerHTML+=`<td>${r+1}</td>`
+
+tr.innerHTML+=`<td><input value="${data['name'+r]||''}" 
+oninput="save('name${r}',this.value)"></td>`
+
+tr.innerHTML+=`<td><input value="${data['no'+r]||''}" 
+oninput="save('no${r}',this.value)"></td>`
+
+for(let c=0;c<cols;c++){
+
+let key=`${r}_${c}`
+let level=data[key]||0
+
+tr.innerHTML+=`<td>
+<div class="dot level${level}" onclick="toggle('${key}')"></div>
+</td>`
+}
+
+body.appendChild(tr)
+}
+
+loadSkill()
+}
+
+function toggle(key){
+let level=data[key]||0
+level=(level+1)%4
+data[key]=level
+saveAll()
+build()
+}
+
+function save(key,val){
+data[key]=val
+saveAll()
+}
+
+function saveSkill(key,val){
+skill[key]=val
+localStorage.setItem("skillLevel",JSON.stringify(skill))
+}
+
+function loadSkill(){
+
+for(let i=1;i<=4;i++){
+document.querySelectorAll(".skillTable tr")[i].children[1].innerText=skill["tl"+i]||""
+document.querySelectorAll(".skillTable tr")[i].children[2].innerText=skill["tm"+i]||""
+}
+
+}
+
+function saveAll(){
+localStorage.setItem("skillData",JSON.stringify(data))
+localStorage.setItem("rows",rows)
+}
+
+function addRow(){
+rows++
+saveAll()
+build()
+}
+
+function deleteRow(){
+if(rows>1){
+rows--
+saveAll()
+build()
+}
+}
+
+build()
+
+</script>
+
+</body>
+</html>
